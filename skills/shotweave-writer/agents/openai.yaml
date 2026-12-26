@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shotweave · 编剧"
+  short_description: "从创意到可拍摄的短片剧本，检查动机、节拍和视听伏笔，输出导演交接表。"
+  default_prompt: "用 $shotweave-writer 把我的故事改成可拍的短片剧本，并输出节拍表。"
