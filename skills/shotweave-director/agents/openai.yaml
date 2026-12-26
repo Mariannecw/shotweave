@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shotweave · 导演"
+  short_description: "将剧本转成连续分镜、长镜头调度和可导入 Shotweave 的镜头表。"
+  default_prompt: "用 $shotweave-director 为这场戏设计连续分镜并导出 Shotweave JSON。"
