@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shotweave · 镜头工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101516;color:#f2f1e7;font:15px/1.6 system-ui,sans-serif;--lime:#d3ef90;--line:#374344}main{max-width:1280px;margin:auto;padding:22px 4vw}header,nav,.row,.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header,nav,.row{justify-content:space-between}header{padding-bottom:20px;border-bottom:1px solid var(--line)}b{font-size:21px;letter-spacing:-.7px}b span,small,.num{font:12px monospace;letter-spacing:1px;color:var(--lime)}b span{margin-left:12px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;padding:8px 12px;background:#192122;min-width:0}button,select{cursor:pointer}button{font-size:13px}button:hover,button:focus,input:focus,textarea:focus{border-color:var(--lime);outline:none}button:disabled{opacity:.38;cursor:default}.primary,.active{background:var(--lime);color:#14201c;border-color:transparent;font-weight:650}nav{margin:22px 0 15px}#title{font-size:clamp(23px,4vw,35px);font-weight:650;width:min(100%,460px);background:transparent;border:0;padding:0}#time{font:24px monospace;letter-spacing:1px}#track{display:flex;gap:4px;overflow:auto;padding:4px 0 11px}#track button{min-width:66px;text-align:left;border-radius:4px;padding:8px 12px;font:14px monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#track button:not(.active){background:#304646}#track small{color:inherit;opacity:.8}.work{display:grid;grid-template-columns:28% 1fr;gap:24px;margin-top:19px}article{background:#171e1f;border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}aside{min-width:0}aside button.shot{display:block;text-align:left;width:100%;margin-top:10px;padding:12px 14px;border-left:3px solid #394445}aside button.sel{background:#243331;border-left-color:var(--lime)}.shot strong,.shot div{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shot strong{font-size:15px;margin:6px 0}.shot div,label,footer,#status{color:#aec0bd;font-size:13px}h2{font-size:16px;margin:0}.fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}label{grid-column:span 3}label.short{grid-column:span 2}label.long{grid-column:span 6}label input,label textarea{display:block;width:100%;margin-top:5px;color:#f1f3ed;font-size:15px;background:#101718}textarea{resize:vertical;min-height:72px}pre{font:14px/1.8 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;color:#d1dfd8;margin-bottom:0}section{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}#review{font-size:13px;color:var(--lime);overflow-wrap:anywhere;margin:14px 0 0}.warn{color:#ffbc86!important}footer{margin:20px 0}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f4f1e6;color:#111;padding:11px 16px;border-radius:8px;max-width:90%;z-index:2}#toast:empty{display:none}button:focus-visible{outline:2px solid white}.brand{display:flex;align-items:center}.mark{width:29px;height:22px;margin-right:10px;border:2px solid var(--lime);transform:skew(-12deg);background:linear-gradient(90deg,transparent 40%,#d3ef90 40% 60%,transparent 60%)}@media(max-width:760px){.work{grid-template-columns:1fr;gap:15px}#list{display:flex;gap:7px;overflow:auto}aside button.shot{min-width:175px;width:175px}article{padding:13px}label{grid-column:span 6}.tools{gap:6px}button{padding:8px}header{gap:14px}input,textarea{padding:7px}#title{width:100%}.row{gap:7px}b span{letter-spacing:0}}
+</style>
+<main>
+<header><div class="brand"><i class="mark"></i><b>Shotweave<span>镜头工作台</span></b></div>
+<div class="tools"><button id="fresh">新建</button><button id="open">导入 JSON</button><input id="file" type="file" accept=".json" hidden><button id="csv">镜头表 CSV</button><button id="txt">提示词 TXT</button><button id="save" class="primary">保存项目 ↓</button></div></header>
+<nav><input id="title" aria-label="项目名" maxlength="100"><div class="tools"><span id="time"></span><select id="fps" aria-label="帧率"><option>24</option><option>25</option><option>30</option></select><small>FPS</small></div></nav>
+<div id="track"></div><div class="row"><small id="stats"></small><span id="status" role="status"></span></div>
+<div class="work"><aside><div class="row"><h2>镜头序列</h2><button id="add">＋ 新镜头</button></div><div id="list"></div><footer>仅在本机处理。首次打开为示例，可直接编辑。请保存 JSON 项目备份。<br><button id="demo">载入渡口示例</button> <button id="undo">撤销</button></footer></aside>
+<article><div class="row"><small id="head"></small><div class="tools"><button id="up">前移</button><button id="down">后移</button><button id="dup">复制镜头</button><button id="del">删除</button></div></div>
+<div id="review"></div><button id="match" hidden>沿用上镜末态</button><div class="fields" id="fields"></div>
+<section><div class="row"><h2>生成提示词</h2><button id="copy" class="primary">复制本镜</button></div><pre id="prompt"></pre></section></article></div>
+<footer>SHOTWEAVE 1.0 · Wei Chen 陈微 / 尾鳍Vicky · MIT<br>时间码采用非丢帧制，出点不含该帧。接戏检查仅比较同场相邻镜头的状态文字，需人工判断有意跳接。</footer>
+</main><div id="toast" role="alert"></div>
+<script>
+'use strict';
+const demo={
+  "title":"末班渡船","fps":24,"shots":[
+    {"id":"S01","scene":"渡口 · 黄昏","beat":"B01","seconds":4,"frame":"中景 · 35mm 平视","camera":"岸侧平移跟随，在栏杆前停下，渡船在画右","action":"0–2秒 她向右跑，右手高举信封。2–4秒 跳板升起，她在栏杆前急停，目光投向右上方。","sound":"汽笛盖住急促脚步","start":"右手持信，正面朝外","end":"右手举信，正面朝外","refs":"送信人 A · 暗红雨衣；白信封 P；暮色渡口 L","note":"急停时切，保留半秒喘息"},
+    {"id":"S02","scene":"渡口 · 黄昏","beat":"B02","seconds":5,"frame":"过肩近景 · 50mm","camera":"从她左肩后方望向右侧船窗，焦点从船窗拉到信封","action":"0–2秒 一只小手按上船窗。2–4秒 她转动右手腕，让信封背面的兔子朝向船窗。4–5秒 手腕静止。","sound":"汽笛衰减，纸张轻响","start":"右手举信，正面朝外","end":"右手举信，兔子朝向船窗","refs":"送信人 A · 暗红雨衣；白信封 P 背面兔子图；船窗 W","note":"用固定图案合成，保留手指遮挡"},
+    {"id":"S03","scene":"渡口 · 黄昏","beat":"B03","seconds":3,"frame":"长焦特写 · 85mm","camera":"岸侧锁定船窗，前景保留红色肩线","action":"0–2秒 窗后的小手弯下三根手指，比出兔耳。2–3秒 前景肩膀放松，右手仍举着信。","sound":"只留下水拍堤岸的声音","start":"右手举信，兔子朝向船窗","end":"右手举信，兔子朝向船窗","refs":"船窗 W；暗红雨衣；傍晚冷灰天光","note":"留出手势完成后的静止时间"}
+  ]
+}
+;
+const $=id=>document.getElementById(id), key='shotweave-v1';
+const labels={id:'镜号',beat:'节拍',seconds:'时长 / 秒',scene:'场次与时间',frame:'景别与机位',camera:'摄影机路径',sound:'声音',action:'表演与时间调度',start:'首帧状态',end:'末帧状态',refs:'人物、道具与场景参考',note:'剪辑 / 返修备注'};
+let p=structuredClone(demo),i=0,historyList=[],timer,cached=true;
+function tell(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3800)}
+function validate(v){
+ if(!v||typeof v.title!=='string'||![24,25,30].includes(v.fps)||!Array.isArray(v.shots)||!v.shots.length||v.shots.length>2000)throw Error('请检查项目名、帧率和镜头数组（1–2000 镜）');
+ const ids=new Set();
+ const shots=v.shots.map((a,n)=>{
+ const item={};for(const k of Object.keys(labels)){const value=a[k]??'';if(k!=='seconds'&&typeof value!=='string')throw Error('第 '+(n+1)+' 镜字段类型不符');item[k]=value}
+ const id=item.id.trim(),d=item.seconds;if(!id||ids.has(id))throw Error('镜号为空或重复：'+id);ids.add(id);
+ if(typeof d!=='number'||!(d>0&&d<=86400)||Math.abs(d*v.fps-Math.round(d*v.fps))>1e-6)throw Error(id+' 的时长须为正数、整帧，且不超过一天');return item});
+ return {title:v.title,fps:v.fps,shots}
+}
+try{const raw=localStorage.getItem(key);if(raw)p=validate(JSON.parse(raw))}catch{cached=false}
+function tc(n){const f=p.fps;return [Math.floor(n/f/3600),Math.floor(n/f/60)%60,Math.floor(n/f)%60,n%f].map(x=>String(x).padStart(2,'0')).join(':')}
+function review(a,n){const b=p.shots[n-1],issues=['scene','action','start','end'].filter(k=>!a[k].trim()).map(k=>'缺少'+labels[k]);
+ if(b&&a.scene.trim()&&a.scene.trim()===b.scene.trim()&&b.end.trim()&&a.start.trim()&&b.end.trim()!==a.start.trim())issues.push('接戏待核对，'+b.id+' 末态为「'+b.end+'」');return issues}
+function promptFor(a){return [a.scene,a.seconds+' 秒',a.frame,a.refs&&'参考：'+a.refs,a.start&&'首帧：'+a.start,a.camera&&'运镜：'+a.camera,a.action,a.sound&&'声音：'+a.sound,a.end&&'末帧：'+a.end].filter(Boolean).join(' · ')}
+function button(where,cls,n){let el=document.createElement('button');el.className=cls;el.onclick=()=>{i=n;draw()};$(where).append(el);return el}
+function part(el,tag,txt){let node=document.createElement(tag);node.textContent=txt;el.append(node)}
+function draw(){
+ const a=p.shots[i];$('title').value=p.title;$('fps').value=p.fps;
+ for(const k of Object.keys(labels))$('f_'+k).value=a[k];
+ $('list').replaceChildren();$('track').replaceChildren();let t=0,w=0;
+ p.shots.forEach((s,n)=>{let end=t+Math.round(s.seconds*p.fps),issues=review(s,n);if(issues.length)w++;
+ const b=button('track',i===n?'active':'',n);b.style.flexGrow=s.seconds;b.style.flexBasis='0';b.textContent=s.id+'  ';part(b,'small',s.seconds+'s');
+ const card=button('list','shot '+(n===i?'sel':''),n);part(card,'small',(issues.length?'◆ ':'')+s.id+'  /  '+tc(t));part(card,'strong',s.frame||'未设景别');part(card,'div',s.action||'待写动作');
+ if(i===n)$('head').textContent=tc(t)+' — '+tc(end);t=end});
+ $('time').textContent=tc(t);$('stats').textContent=p.shots.length+' 镜  /  '+t+' 帧  /  '+w+' 镜待核对';
+ let issues=review(a,i);$('review').textContent=issues.join(' · ')||'✓ 本镜未发现字段缺漏或接戏文字差异';$('review').className=issues.length?'warn':'';
+ $('match').hidden=!i||!p.shots[i-1].end.trim()||!a.scene.trim()||a.scene.trim()!==p.shots[i-1].scene.trim()||a.start===p.shots[i-1].end;
+ $('prompt').textContent=promptFor(a);$('up').disabled=i===0;$('down').disabled=i===p.shots.length-1;$('del').disabled=p.shots.length===1;$('undo').disabled=!historyList.length;
+ $('status').textContent=cached?'本地草稿 · 编辑后自动保存':'本地缓存不可用，请下载项目';
+}
+function saveLocal(){try{localStorage.setItem(key,JSON.stringify(p));cached=true}catch{cached=false}draw()}
+function edit(fn){const before=JSON.stringify([p,i]);try{fn();p=validate(p);historyList.push(before);if(historyList.length>24)historyList.shift();saveLocal()}catch(e){[p,i]=JSON.parse(before);draw();tell(e.message)}}
+for(const [k,label] of Object.entries(labels)){
+ const l=document.createElement('label');l.textContent=label;l.className=['id','seconds','beat'].includes(k)?'short':['action','refs','note'].includes(k)?'long':'';
+ const el=document.createElement(['action','camera','sound','start','end'].includes(k)?'textarea':'input');el.id='f_'+k;
+ if(k==='seconds'){el.type='number';el.step='any'}el.onchange=()=>edit(()=>{p.shots[i][k]=k==='seconds'?Number(el.value):el.value});l.append(el);$('fields').append(l)}
+$('title').onchange=e=>edit(()=>p.title=e.target.value);$('fps').onchange=e=>edit(()=>p.fps=Number(e.target.value));
+function insert(dupe){edit(()=>{const a=p.shots[i];let n=1,id;do{id='S'+String(n++).padStart(2,'0')}while(p.shots.some(s=>s.id.trim()===id));const shot=dupe?{...a,id}:{id,seconds:4,scene:a.scene,start:a.end,refs:a.refs};p.shots.splice(++i,0,shot)})}
+$('add').onclick=()=>insert(false);$('dup').onclick=()=>insert(true);
+$('del').onclick=()=>edit(()=>{p.shots.splice(i,1);i=Math.max(0,i-1)});
+for(const [id,d] of [['up',-1],['down',1]])$(id).onclick=()=>edit(()=>{let a=p.shots.splice(i,1)[0];i+=d;p.shots.splice(i,0,a)});
+$('match').onclick=()=>edit(()=>p.shots[i].start=p.shots[i-1].end);
+$('undo').onclick=()=>{if(historyList.length){[p,i]=JSON.parse(historyList.pop());saveLocal()}};
+function replace(v){if(confirm('替换当前项目？需要保留时请先下载 JSON。'))edit(()=>{p=v;i=0})}
+$('demo').onclick=()=>replace(structuredClone(demo));
+$('fresh').onclick=()=>replace({title:'未命名短片',fps:24,shots:[{id:'S01',seconds:4}]});
+$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>8000000)throw Error('文件超过 8 MB');replace(validate(JSON.parse(await f.text())))}catch(err){tell('导入失败，已保留原项目。'+err.message)}finally{e.target.value=''}};
+function download(ext,body){const url=URL.createObjectURL(new Blob([body],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download=(p.title||'Shotweave').replace(/[^\p{L}\p{N} _-]/gu,'_')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+$('save').onclick=()=>download('json',JSON.stringify(p,null,2));
+$('txt').onclick=()=>download('txt',p.shots.map(a=>a.id+'\n'+promptFor(a)).join('\n\n'));
+function quote(v){let t=String(v);if(/^[\s]*[=+@-]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'}
+$('csv').onclick=()=>{let n=0;const rows=[['入点','出点',...Object.values(labels),'复核','提示词']];p.shots.forEach((a,j)=>{let t=n;n+=Math.round(a.seconds*p.fps);rows.push([tc(t),tc(n),...Object.keys(labels).map(k=>a[k]),review(a,j).join(' / '),promptFor(a)])});download('csv','\uFEFF'+rows.map(r=>r.map(quote).join(',')).join('\r\n'))};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').textContent);tell('已复制本镜提示词')}catch{let range=document.createRange();range.selectNodeContents($('prompt'));getSelection().removeAllRanges();getSelection().addRange(range);tell('已选中提示词，请手动复制')}};
+draw();
+</script></html>
